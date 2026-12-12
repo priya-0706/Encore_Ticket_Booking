@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.models.event import Event, EventCategory
@@ -43,13 +43,7 @@ class EventRepository:
         page_size: int,
     ) -> tuple[list[Event], int]:
         statement = select(Event).where(Event.starts_at > now)
-        total = self.session.scalar(select(func.count()).select_from(statement.subquery())) or 0
-        events = list(
-            self.session.scalars(
-                statement.order_by(Event.starts_at).offset((page - 1) * page_size).limit(page_size)
-            )
-        )
-        return events, total
+        return self._page(statement, page, page_size)
 
     def search(
         self,
@@ -80,6 +74,14 @@ class EventRepository:
         if price_max is not None:
             statement = statement.where(Event.ticket_price <= price_max)
 
+        return self._page(statement, page, page_size)
+
+    def _page(
+        self,
+        statement: Select[Event],
+        page: int,
+        page_size: int,
+    ) -> tuple[list[Event], int]:
         total = self.session.scalar(select(func.count()).select_from(statement.subquery())) or 0
         events = list(
             self.session.scalars(
