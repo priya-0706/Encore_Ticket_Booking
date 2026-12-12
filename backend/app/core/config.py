@@ -16,9 +16,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/tickets"
-    test_database_url: str = (
-        "postgresql+psycopg://postgres:postgres@localhost:5433/tickets_test"
-    )
+    test_database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5433/tickets_test"
     jwt_secret: SecretStr | None = None
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = 60
