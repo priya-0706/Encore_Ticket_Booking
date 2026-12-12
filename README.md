@@ -1,87 +1,106 @@
-# Event Ticket Booking System
+# Encore Event Ticket Booking
 
-This repository implements the Incubyte event-ticket-booking assessment.
+Encore is a full-stack event ticket booking application. Attendees can discover upcoming events,
+filter the catalog, book tickets, and manage their bookings. Administrators can create and maintain
+event listings and seat availability.
 
-## Current status
+## Features
 
-**The backend and main application flows are implemented.** This includes PostgreSQL-backed
-authentication, event administration and search, transactional booking/cancellation, API
-hardening, and a responsive React UI for discovery, booking, booking history, and event
-administration. The UI also includes About Us and Contact Us pages, with a shared footer across
-the app.
+- Register and sign in with JWT-based authentication.
+- Browse upcoming concerts, conferences, sports, and theatre events.
+- Search and filter events by name, venue, category, dates, and ticket price.
+- Book available tickets and review the total before confirming.
+- View booking history and cancel eligible bookings.
+- Manage event listings and add seats with an administrator account.
+- Responsive interface with About Us and Contact Us pages.
+
+Public registration creates a regular user account. Administrator access is provisioned separately
+using the backend seed script.
 
 ## Technology
 
-- Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2
-- Database: PostgreSQL 16
-- Frontend: React 18, JavaScript/JSX, Vite, Tailwind CSS, React Router, TanStack Query
-- Checks: Ruff, mypy, ESLint, and Vite production build
+| Area | Technologies |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Database | PostgreSQL 16 |
+| Frontend | React 18, JavaScript, Vite, Tailwind CSS, React Router, TanStack Query |
+| Validation | Ruff, mypy, ESLint, Vite production build |
+
+## Requirements
+
+- Python 3.12
+- Node.js 24 and npm
+- Docker Compose
+- [`uv`](https://docs.astral.sh/uv/)
 
 ## Run locally
 
-Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
+### 1. Configure the environment
 
-1. Copy `.env.example` to `.env` and replace the example secrets:
+From the repository root, copy the example file:
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```powershell
+Copy-Item .env.example .env
+```
 
-2. Start the development database:
+Set a private `JWT_SECRET` of at least 32 bytes and choose the `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` values for the local administrator account. Keep `.env` private.
 
-   ```powershell
-   docker compose up -d db
-   ```
+### 2. Start PostgreSQL
 
-3. Install backend dependencies and apply migrations:
+```powershell
+docker compose up -d db
+```
 
-   ```powershell
-   Set-Location backend
-   uv sync --extra dev
-   uv run alembic upgrade head
-   ```
+The application database is available at `localhost:5432`. Its data persists in the
+`postgres_data` Docker volume.
 
-4. Create the configured admin account:
+### 3. Install and start the backend
 
-   ```powershell
-   uv run python scripts/seed_admin.py
-   ```
+In a PowerShell terminal:
 
-   Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` first. The seed command is safe to rerun.
+```powershell
+Set-Location backend
+uv sync --extra dev
+uv run alembic upgrade head
+uv run python scripts/seed_admin.py
+uv run uvicorn app.main:app --reload --port 8000
+```
 
-5. Run the backend:
+The seed script creates the administrator account using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from
+the root `.env`. It is safe to rerun.
 
-   ```powershell
-   Set-Location backend
-   uv run uvicorn app.main:app --reload --port 8000
-   ```
+### 4. Start the frontend
 
-   The health endpoint is available at `http://localhost:8000/health`.
-6. Run the frontend in another terminal:
+In a second PowerShell terminal:
 
-   ```powershell
-   Set-Location frontend
-   npm ci
-   npm run dev
-   ```
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
 
-## Services and local configuration
+Open the application at <http://localhost:5173>. The API runs at <http://localhost:8000>, and its
+interactive documentation is available at <http://localhost:8000/docs>.
 
-- Docker Compose starts PostgreSQL 16. The development database is `tickets` on `localhost:5432`;
-  its named Docker volume `postgres_data` is mounted at `/var/lib/postgresql/data` so data survives
-  container restarts.
-- FastAPI is the application's only API service. It runs at `http://localhost:8000`; interactive
-  API documentation is at `http://localhost:8000/docs`. The React app runs at
-  `http://localhost:5173` and calls it using `VITE_API_URL`.
-- No external maps, payments, email services, or third-party API keys are used. The Contact Us form
-  prepares a `mailto:` draft and the footer links to the support email; the user reviews and sends
-  messages in their email app. You only need the local database and this project's backend API for
-  the implemented flows.
-- Replace `JWT_SECRET` with a random value of at least 32 bytes, and set `ADMIN_EMAIL` /
-  `ADMIN_PASSWORD` before running the seed script. The Compose database credentials in the
-  example are for local development only.
-- The test sources were deleted as requested; the assessment's TDD/testing criteria are therefore
-  not satisfied in the current worktree. Any earlier test and coverage results are historical.
+## API overview
+
+All API routes are under `/api`.
+
+| Purpose | Routes |
+|---|---|
+| Authentication | `POST /auth/register`, `POST /auth/login` |
+| Event discovery | `GET /events`, `GET /events/search` |
+| Event administration | `POST /events`, `PUT /events/{id}`, `DELETE /events/{id}`, `POST /events/{id}/add-seats` |
+| Booking | `POST /events/{id}/book`, `GET /bookings/me`, `POST /bookings/{id}/cancel` |
+
+Event discovery and booking require authentication. Event administration routes require the
+administrator role. The API health check is at `/health`.
+
+## Contact
+
+The Contact Us form prepares an email draft in the user's default email application; it does not
+send messages through the backend. Support email: <contactus@encore.com>.
 
 ## Code checks
 
@@ -98,35 +117,3 @@ Run frontend checks from `frontend/`:
 npm run lint
 npm run build
 ```
-
-Automated test source files were removed at the project owner's request. CI now runs lint/type
-checks and a production build; it does not run automated tests or produce coverage reports. Ruff,
-mypy, ESLint, and the production build were verified after the test files were removed. The browser
-flow was exercised for admin login, event creation, booking quantity/price, and submitting a
-booking. Responsive layout was checked at 801px and 390px with no horizontal overflow.
-
-## Documentation
-
-The local `docs/` folder is intentionally excluded from Git by `.gitignore`; its files remain on
-the developer's machine and are not included in repository clones. See [AGENTS.md](AGENTS.md) for
-the project build playbook.
-
-## Screenshots and submission
-
-Screenshots and the raw chat-history exports remain delivery items. No screenshot or session export
-is included unless it can be captured directly from the real application/session.
-
-## My AI Usage
-
-**Tool used:** GitHub Copilot (Copilot SDK in VS Code).
-
-**How it was used:** Reviewed the supplied assessment and playbook, scaffolded the initial
-configuration and React app, and contributed to backend behavior, security utilities, API layers,
-migrations, frontend features, and project documentation. The test and build results in the
-development log are historical command output from before the test sources were removed.
-
-**Reflection:** Please add your personal account of what AI accelerated, what required correction,
-and what you personally reviewed before submission. This is intentionally left to the author.
-
-**Chat-history export:** TODO — include the raw, unedited export of every assessment-related AI
-session in `prompts/`, as required by the assessment. Do not replace exports with summaries.
