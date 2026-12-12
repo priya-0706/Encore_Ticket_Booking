@@ -3,15 +3,12 @@ from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
-from app.db.session import get_db
 from app.models.booking import Booking
 from app.models.event import Event, EventCategory
 from app.models.user import User
-from app.repositories.booking_repository import BookingRepository
-from app.repositories.event_repository import EventRepository
+from app.routers.dependencies import get_booking_service, get_event_service
 from app.schemas.bookings import BookingRequest, BookingResponse
 from app.schemas.events import (
     AddSeatsRequest,
@@ -21,19 +18,9 @@ from app.schemas.events import (
     EventUpdate,
 )
 from app.services.booking_service import BookingService
-from app.services.clock import SystemClock
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
-
-
-def get_event_service(db: Session = Depends(get_db)) -> EventService:
-    return EventService(EventRepository(db), SystemClock())
-
-
-def get_booking_service(db: Session = Depends(get_db)) -> BookingService:
-    return BookingService(BookingRepository(db), EventRepository(db), SystemClock())
-
 
 @router.post("", response_model=EventResponse, status_code=201)
 def create_event(
