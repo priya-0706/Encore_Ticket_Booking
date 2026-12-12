@@ -1,10 +1,13 @@
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlencode
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
+from app.models.event import Event, EventCategory
 from app.models.user import User, UserRole
 
 TEST_JWT_SECRET = "test-secret-for-security-tests-that-is-at-least-32-bytes"
@@ -83,6 +86,18 @@ def test_list_returns_paginated_upcoming_events(
     db_session: Session,
 ) -> None:
     headers = headers_for_role(db_session, UserRole.ADMIN)
+    db_session.add(
+        Event(
+            event_code="PAST",
+            name="Past Event",
+            venue="Old Hall",
+            category=EventCategory.CONCERT,
+            starts_at=datetime(2020, 1, 1, tzinfo=UTC),
+            ticket_price="10.00",
+            seats_available=2,
+        )
+    )
+    db_session.commit()
     create_event(client, headers, event_code="EVT-001")
     create_event(client, headers, event_code="EVT-002", starts_at="2030-06-02T18:00:00+00:00")
 
@@ -92,6 +107,13 @@ def test_list_returns_paginated_upcoming_events(
     assert response.json()["total"] == 2
     assert response.json()["page"] == 1
     assert len(response.json()["items"]) == 1
+
+
+def test_list_requires_authentication(client: TestClient) -> None:
+    response = client.get(EVENTS_URL)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHORIZED"
 
 
 def test_search_applies_combined_filters(client: TestClient, db_session: Session) -> None:
@@ -126,6 +148,96 @@ def test_search_applies_combined_filters(client: TestClient, db_session: Session
 
     assert response.status_code == 200
     assert [event["event_code"] for event in response.json()["items"]] == ["MATCH"]
+
+
+@pytest.mark.parametrize(
+    ("filters", "expected_code"),
+    [
+        ({"q": "jazz"}, "MATCH"),
+        ({"venue": "Blue"}, "MATCH"),
+        ({"category": "concert"}, "MATCH"),
+        ({"date_from": "2030-06-02T00:00:00Z"}, "LATER"),
+        ({"date_to": "2030-06-02T00:00:00Z"}, "MATCH"),
+        ({"price_min": "30"}, "MATCH"),
+        ({"price_max": "30"}, "LATER"),
+    ],
+)
+def test_search_supports_each_filter(
+    client: TestClient,
+    db_session: Session,
+    filters: dict[str, str],
+    expected_code: str,
+) -> None:
+    headers = headers_for_role(db_session, UserRole.ADMIN)
+    create_event(
+        client,
+        headers,
+        event_code="MATCH",
+        name="Evening Jazz",
+        venue="Blue Hall",
+        category="concert",
+        starts_at="2030-06-01T20:00:00+00:00",
+        ticket_price="35.00",
+    )
+    create_event(
+        client,
+        headers,
+        event_code="LATER",
+        name="Morning Talk",
+        venue="Red Hall",
+        category="conference",
+        starts_at="2030-06-03T09:00:00+00:00",
+        ticket_price="20.00",
+    )
+
+    response = client.get(
+        f"{EVENTS_URL}/search?{urlencode(filters)}",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert [event["event_code"] for event in response.json()["items"]] == [expected_code]
+
+
+@pytest.mark.parametrize(
+    "starts_at",
+    ["2020-01-01T00:00:00+00:00", "2030-06-01T00:00:00"],
+)
+def test_create_rejects_past_or_timezone_naive_start(
+    client: TestClient,
+    db_session: Session,
+    starts_at: str,
+) -> None:
+    headers = headers_for_role(db_session, UserRole.ADMIN)
+
+    response = client.post(
+        EVENTS_URL,
+        json=event_payload(starts_at=starts_at),
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_EVENT_DATE"
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"ticket_price": "-1.00"},
+        {"category": "festival"},
+        {"seats_available": -1},
+    ],
+)
+def test_create_rejects_invalid_price_category_or_seat_count(
+    client: TestClient,
+    db_session: Session,
+    updates: dict[str, object],
+) -> None:
+    headers = headers_for_role(db_session, UserRole.ADMIN)
+
+    response = client.post(EVENTS_URL, json=event_payload(**updates), headers=headers)
+
+    assert response.status_code == 422
 
 
 def test_update_event_preserves_seat_inventory(client: TestClient, db_session: Session) -> None:
