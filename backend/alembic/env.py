@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.db.base import Base
+from app.models import User
 
 config = context.config
 
@@ -18,7 +18,7 @@ database_url = os.environ.get("DATABASE_URL")
 if not database_url:
     raise RuntimeError("DATABASE_URL must be set before running Alembic")
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
-target_metadata = Base.metadata
+target_metadata = User.metadata
 
 
 def run_migrations_offline() -> None:
