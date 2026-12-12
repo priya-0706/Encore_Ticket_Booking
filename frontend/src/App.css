@@ -11,6 +11,16 @@
 .site-footer { padding: 25px max(5vw, calc((100vw - 1200px) / 2)); border-top: 1px solid var(--line); color: #85877f; font-size: 10px; }
 .site-footer > span:first-child { color: var(--ink); font-size: 13px; font-weight: 800; }
 
+.about-page { max-width: 1120px; margin: 0 auto; padding: 72px 5vw 86px; }
+.about-intro { max-width: 760px; padding-bottom: 42px; border-bottom: 1px solid var(--line); }
+.about-intro h1 { margin: 13px 0 15px; font-family: var(--serif); font-size: clamp(42px, 6vw, 64px); font-weight: 500; letter-spacing: -.055em; }
+.about-intro > p:not(.eyebrow) { max-width: 650px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.about-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.about-card { padding: 26px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.about-card > span { color: #7d8277; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.about-card h2 { margin: 24px 0 9px; font-family: var(--serif); font-size: 25px; font-weight: 500; }
+.about-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
 .hero-panel { position: relative; display: flex; min-height: 430px; overflow: hidden; align-items: center; padding: 55px max(8vw, calc((100vw - 1100px) / 2)); color: #fff; background: #253229; }
 .hero-panel::before { position: absolute; inset: 0; background: radial-gradient(ellipse at 68% 45%, rgba(162,194,108,.18), transparent 35%), linear-gradient(110deg, transparent 44%, rgba(255,255,255,.025) 44.1%, transparent 44.3%); content: ""; }
 .hero-panel__copy { position: relative; z-index: 2; }
@@ -132,7 +142,7 @@
 .admin-event-list .event-art { height: 100%; min-height: 160px; }
 .admin-event-list .event-card__body { align-self: center; }
 
-.auth-page { min-height: 100vh; padding: 22px 5vw 16px; background: #f7f5f0; }
+.auth-page { padding: 22px 5vw 16px; background: #f7f5f0; }
 .auth-brand { display: flex; max-width: 1180px; align-items: center; justify-content: space-between; margin: 0 auto; }
 .auth-brand-note { color: #81847b; font-family: var(--serif); font-size: 13px; font-style: italic; }
 .auth-layout { display: grid; max-width: 1050px; min-height: 620px; grid-template-columns: 1fr .9fr; margin: 32px auto 0; border: 1px solid #e7e4dc; border-radius: 8px; background: #fff; box-shadow: 0 20px 70px rgba(37,50,41,.07); }
@@ -157,7 +167,6 @@
 .auth-switch { margin: 23px 0 0; color: #74776f; text-align: center; font-size: 10px; }
 .auth-switch a { color: #536c37; font-weight: 750; text-decoration: none; }
 .auth-terms { margin: 28px 0 0; color: #999b94; text-align: center; font-size: 9px; line-height: 1.6; }
-.auth-bottom { margin: 19px auto 0; color: #999b94; text-align: center; font-size: 8px; font-weight: 750; letter-spacing: .18em; }
 .not-found { min-height: 75vh; border: 0; }
 .not-found h1 { font-family: var(--serif); font-size: 36px; font-weight: 500; }
 
@@ -167,6 +176,7 @@
   .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: 1fr; }
   .admin-form { max-width: none; }
+  .about-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filter-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filter-search { min-width: 0; min-height: 38px; grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
   .filter-control { min-width: 0; border-left: 0; }
@@ -176,6 +186,9 @@
   .topbar-nav { gap: 13px; }
   .nav-link { font-size: 10px; }
   .topbar-account { gap: 6px; }
+  .topbar-nav { min-width: 0; flex: 1; justify-content: flex-start; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .nav-link { flex: 0 0 auto; }
   .account-name, .role-pill { display: none; }
   .sign-out { padding-left: 4px; font-size: 10px; }
   .brand { gap: 6px; font-size: 18px; }
@@ -186,6 +199,9 @@
   .hero-panel__copy > p:not(.eyebrow) { font-size: 11px; }
   .hero-panel__index { right: 20px; bottom: 15px; }
   .discovery-section, .content-section { padding: 48px 17px 55px; }
+  .about-page { padding: 48px 17px 58px; }
+  .about-values { grid-template-columns: 1fr; gap: 12px; }
+  .about-card { padding: 22px; }
   .section-heading { align-items: start; gap: 10px; }
   .section-heading h2, .content-section h1 { font-size: 38px; }
   .section-aside { max-width: 130px; font-size: 9px; }

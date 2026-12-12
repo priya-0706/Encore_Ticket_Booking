@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { SiteFooter } from "./SiteFooter";
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -33,6 +34,14 @@ export function AppLayout() {
           >
             My bookings
           </NavLink>
+          <NavLink
+            to="/about"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
+            About us
+          </NavLink>
           {user?.role === "admin" && (
             <NavLink
               to="/admin"
@@ -58,13 +67,7 @@ export function AppLayout() {
       <main className="page-main w-full flex-1">
         <Outlet />
       </main>
-      <footer className="site-footer flex items-center justify-between">
-        <span>
-          encore<span className="brand-period">.</span>
-        </span>
-        <span>Make room for a good night.</span>
-        <span>Encore Events</span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

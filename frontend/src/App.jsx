@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { SiteFooter } from "./components/SiteFooter";
 import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./hooks/useAuth";
+import { AboutPage } from "./pages/AboutPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AuthPage } from "./pages/AuthPage";
 import { BookingsPage } from "./pages/BookingsPage";
@@ -20,14 +22,17 @@ function HomeRedirect() {
 }
 function NotFound() {
   return (
-    <main className="empty-state not-found">
-      <span className="empty-state__mark">?</span>
-      <h1>That’s not on the lineup.</h1>
-      <p>The page you’re looking for has moved or never existed.</p>
-      <a className="button button--primary" href="/events">
-        Back to events
-      </a>
-    </main>
+    <div className="app-shell flex min-h-screen flex-col">
+      <main className="empty-state not-found flex-1">
+        <span className="empty-state__mark">?</span>
+        <h1>That’s not on the lineup.</h1>
+        <p>The page you’re looking for has moved or never existed.</p>
+        <a className="button button--primary" href="/events">
+          Back to events
+        </a>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
 function App() {
@@ -43,6 +48,7 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path="/events" element={<EventsPage />} />
                 <Route path="/bookings" element={<BookingsPage />} />
+                <Route path="/about" element={<AboutPage />} />
               </Route>
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route element={<AppLayout />}>
