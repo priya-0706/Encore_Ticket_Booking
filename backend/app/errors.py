@@ -31,6 +31,24 @@ class ForbiddenError(AppError):
     message = "You do not have permission to perform this action."
 
 
+class NotFoundError(AppError):
+    status_code = 404
+    code = "NOT_FOUND"
+    message = "The requested resource was not found."
+
+
+class DuplicateEventCodeError(AppError):
+    status_code = 409
+    code = "DUPLICATE_EVENT_CODE"
+    message = "An event with this event code already exists."
+
+
+class InvalidEventDateError(AppError):
+    status_code = 422
+    code = "INVALID_EVENT_DATE"
+    message = "Event start time must be timezone-aware and in the future."
+
+
 async def app_error_handler(_: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, AppError):
         raise TypeError("Application error handler received an unsupported exception")

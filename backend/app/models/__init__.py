@@ -1,5 +1,6 @@
 """Persistent domain models."""
 
+from app.models.event import Event, EventCategory
 from app.models.user import User, UserRole
 
-__all__ = ["User", "UserRole"]
+__all__ = ["Event", "EventCategory", "User", "UserRole"]
