@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.errors import (
     DuplicateEventCodeError,
+    EventHasBookingsError,
     InvalidEventDateError,
     NotFoundError,
 )
@@ -92,7 +93,10 @@ class EventService:
         return self.events.update(event)
 
     def delete(self, event_id: UUID) -> None:
-        self.events.delete(self._get(event_id))
+        event = self._get(event_id)
+        if self.events.has_bookings(event_id):
+            raise EventHasBookingsError()
+        self.events.delete(event)
 
     def _get(self, event_id: UUID) -> Event:
         event = self.events.get_by_id(event_id)

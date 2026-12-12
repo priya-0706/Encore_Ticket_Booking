@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
+from app.models.booking import Booking
 from app.models.event import Event, EventCategory
 
 
@@ -14,6 +15,14 @@ class EventRepository:
 
     def get_by_id(self, event_id: UUID) -> Event | None:
         return self.session.get(Event, event_id)
+
+    def get_for_update(self, event_id: UUID) -> Event | None:
+        return self.session.scalar(
+            select(Event)
+            .where(Event.id == event_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
 
     def get_by_code(self, event_code: str) -> Event | None:
         return self.session.scalar(select(Event).where(Event.event_code == event_code))
@@ -32,6 +41,12 @@ class EventRepository:
     def delete(self, event: Event) -> None:
         self.session.delete(event)
         self.session.commit()
+
+    def has_bookings(self, event_id: UUID) -> bool:
+        count = self.session.scalar(
+            select(func.count()).select_from(Booking).where(Booking.event_id == event_id)
+        )
+        return bool(count)
 
     def rollback(self) -> None:
         self.session.rollback()
