@@ -1,8 +1,6 @@
 # Event Ticket Booking System
 
 This repository implements the Incubyte event-ticket-booking assessment.
-The source requirements are recorded in [docs/SPEC.md](docs/SPEC.md), and implementation
-progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Current status
 
@@ -10,7 +8,7 @@ progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 authentication, event administration and search, transactional booking/cancellation, API
 hardening, and a responsive React UI for discovery, booking, booking history, and event
 administration. The UI also includes About Us and Contact Us pages, with a shared footer across
-the app. Remaining delivery work is listed in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+the app.
 
 ## Technology
 
@@ -83,8 +81,7 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
   `ADMIN_PASSWORD` before running the seed script. The Compose database credentials in the
   example are for local development only.
 - The test sources were deleted as requested; the assessment's TDD/testing criteria are therefore
-  not satisfied in the current worktree. Earlier test and coverage values in `docs/DEVELOPMENT.md`
-  are historical and do not describe the current checkout.
+  not satisfied in the current worktree. Any earlier test and coverage results are historical.
 
 ## Code checks
 
@@ -110,11 +107,9 @@ booking. Responsive layout was checked at 801px and 390px with no horizontal ove
 
 ## Documentation
 
-- [docs/SETUP.md](docs/SETUP.md): Windows local setup, PostgreSQL, JWT secret, and run instructions
-- [docs/SPEC.md](docs/SPEC.md): extracted assessment requirements
-- [docs/API.md](docs/API.md): planned API routes and error contract
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): implementation sequence, design notes, and verified work log
-- [AGENTS.md](AGENTS.md): repository build playbook
+The local `docs/` folder is intentionally excluded from Git by `.gitignore`; its files remain on
+the developer's machine and are not included in repository clones. See [AGENTS.md](AGENTS.md) for
+the project build playbook.
 
 ## Screenshots and submission
 

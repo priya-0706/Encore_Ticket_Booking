@@ -12,6 +12,7 @@ __pycache__/
 htmlcov/
 *.egg-info/
 dist/
+docs/
 build/
 node_modules/
 frontend/dist/
@@ -23,5 +24,6 @@ coverage/
 *.log
 *.bundle
 *.pdf
+/docs/
 .DS_Store
 Thumbs.db
