@@ -6,10 +6,10 @@ progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Current status
 
-**Phases 1–3 are complete.** The backend includes `/health`, PostgreSQL-backed registration and
-login, JWT authentication, and event administration, listing, search, and seat additions. Booking
-workflows and the final frontend UI are not implemented yet. The current frontend is the React/Vite
-starter screen.
+**Phases 1–4 are complete.** The backend includes `/health`, PostgreSQL-backed authentication,
+event administration and search, and transactional booking/cancellation with a concurrency test.
+Hardening and the final frontend UI are still in progress; the current frontend remains the
+React/Vite starter screen.
 
 ## Technology
 
@@ -76,10 +76,10 @@ npm test -- --run
 npm run build
 ```
 
-Verified so far: backend health, authentication, authorization, and event tests **35 passed**
-against PostgreSQL; current backend coverage is **94%**. Ruff and mypy are clean. Frontend smoke
-test **1 passed**, ESLint is clean, and the Vite production build succeeds. These results cover
-implemented phases only, not the complete assessment or final 100% services coverage target.
+Verified so far: backend health, authentication, authorization, event, and booking tests
+**53 passed** against PostgreSQL; current backend coverage is **94%**. Ruff, mypy, Alembic schema
+check, frontend smoke test (**1 passed**), ESLint, and production build pass. These results cover
+implemented phases only; hardening, final UI, and 100% service coverage remain.
 
 ## Documentation
 

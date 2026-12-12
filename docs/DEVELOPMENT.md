@@ -68,12 +68,27 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
   mypy are clean. The final assessment coverage target is still pending because bookings and some
   service edge cases are not implemented yet.
 
+### Phase 4: Bookings
+
+- Added the PostgreSQL bookings table with foreign keys, positive-ticket constraint, price snapshot,
+  booking timestamp, confirmed/cancelled status, and cancellation timestamp.
+- Booking locks the event row with `SELECT ... FOR UPDATE`, validates start time and inventory,
+  snapshots unit/total prices, and commits the inventory decrement with the new booking.
+- Cancellation locks the booking and event rows, verifies ownership/status/start time, then updates
+  status and restores inventory in one transaction. Booking history is owner-scoped and newest-first.
+- Added API error handlers for ticket validation and HTTP errors so errors use the shared contract.
+- Added an independent-session concurrency test: ten parallel requests for four seats result in
+  exactly four confirmed bookings, six conflicts, and zero remaining seats.
+- Applied the bookings migration and verified migration state matches SQLAlchemy metadata.
+- Full PostgreSQL backend suite: **53 passed**, **94% total coverage**. Ruff, mypy, and frontend
+  lint/test/build pass. One existing Starlette TestClient deprecation warning remains.
+
 ## Component notes
 
-Bookings, the full frontend, and final delivery materials remain unimplemented. This is a staged
-build record; feature descriptions in the assessment and API contract are specifications unless
-this log explicitly records their implementation. Do not treat planned or placeholder items in
-README as completed functionality.
+Hardening, the full frontend, screenshots, and final delivery materials remain unimplemented. This
+is a staged build record; feature descriptions in the assessment and API contract are specifications
+unless this log explicitly records their implementation. Do not treat planned or placeholder items
+in README as completed functionality.
 
 ## How the current implementation works
 
