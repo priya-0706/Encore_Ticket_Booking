@@ -9,5 +9,5 @@ npm ci
 npm run dev
 ```
 
-Run `npm test -- --run` and `npm run lint` to check the code, or `npm run build` to create the
-production bundle.
+Run `npm run lint` to check the code, or `npm run build` to create the production bundle. Automated
+test source files and the test runner were removed at the project owner's request.

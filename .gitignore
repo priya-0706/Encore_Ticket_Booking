@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 __pycache__/
@@ -20,3 +22,6 @@ coverage/
 !.vscode/extensions.json
 *.log
 *.bundle
+*.pdf
+.DS_Store
+Thumbs.db

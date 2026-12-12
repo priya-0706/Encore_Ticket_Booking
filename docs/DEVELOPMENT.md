@@ -3,6 +3,11 @@
 This document records what has actually been created, how each part works, and what remains.
 It is a progress record, not a substitute for the assessment in [SPEC.md](SPEC.md).
 
+> **Current test status:** The backend and frontend automated test source files, fixtures, and
+> test-only dependencies were removed at the project owner's request. Test results recorded in the
+> historical work log below describe the repository before that removal; current CI runs lint,
+> type checks, and a production build only.
+
 ## Build sequence
 
 The implementation follows [AGENTS.md](../AGENTS.md) in order: Foundation, Auth, Events,
@@ -136,16 +141,13 @@ are not represented as complete.
   that current database role. `require_admin` rejects non-admin users with the shared 403 error.
 - App, HTTP, and request validation errors serialize to
   `{ "error": { "code", "message", "details" } }`.
-- The test fixture refuses non-PostgreSQL URLs and refuses the development DB URL. Each
-  integration test uses a PostgreSQL connection wrapped in an outer transaction; session commits
-  use savepoints, and fixture teardown rolls back and drops the test schema.
 - Alembic reads `DATABASE_URL` from the process environment or root `.env`. Migration scripts are
   formatted by Ruff after generation. The initial users migration has been applied to the
   development database.
 - The frontend's `apiRequest` helper centralizes requests to `VITE_API_URL`, attaches the saved
   bearer token, surfaces API error codes/messages, and dispatches an auth-expired event on 401.
 - React Router wraps private and admin-only screens in `ProtectedRoute`; TanStack Query fetches and
-  invalidates event and booking data. MSW-backed tests run in Vitest's jsdom environment.
+  invalidates event and booking data.
 - Docker Compose persists development PostgreSQL data with the `postgres_data` named volume mounted
-  at `/var/lib/postgresql/data`; the isolated test database is available on host port 5433. No
-  external third-party API is configured or required; the UI only calls this project's FastAPI API.
+  at `/var/lib/postgresql/data`. No external third-party API is configured or required; the UI only
+  calls this project's FastAPI API.

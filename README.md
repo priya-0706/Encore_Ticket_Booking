@@ -17,7 +17,7 @@ the app. Remaining delivery work is listed in [docs/DEVELOPMENT.md](docs/DEVELOP
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2
 - Database: PostgreSQL 16
 - Frontend: React 18, JavaScript/JSX, Vite, Tailwind CSS, React Router, TanStack Query
-- Tests and checks: pytest, pytest-cov, Ruff, mypy, Vitest, React Testing Library, MSW, ESLint, Prettier
+- Checks: Ruff, mypy, ESLint, and Vite production build
 
 ## Run locally
 
@@ -29,10 +29,10 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
    Copy-Item .env.example .env
    ```
 
-2. Start the development and test databases:
+2. Start the development database:
 
    ```powershell
-   docker compose up -d db db_test
+   docker compose up -d db
    ```
 
 3. Install backend dependencies and apply migrations:
@@ -71,8 +71,7 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
 
 - Docker Compose starts PostgreSQL 16. The development database is `tickets` on `localhost:5432`;
   its named Docker volume `postgres_data` is mounted at `/var/lib/postgresql/data` so data survives
-  container restarts. The separate test database is `tickets_test` on `localhost:5433` and is
-  intended for tests, not persistent application data.
+  container restarts.
 - FastAPI is the application's only API service. It runs at `http://localhost:8000`; interactive
   API documentation is at `http://localhost:8000/docs`. The React app runs at
   `http://localhost:5173` and calls it using `VITE_API_URL`.
@@ -83,32 +82,31 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
 - Replace `JWT_SECRET` with a random value of at least 32 bytes, and set `ADMIN_EMAIL` /
   `ADMIN_PASSWORD` before running the seed script. The Compose database credentials in the
   example are for local development only.
+- The test sources were deleted as requested; the assessment's TDD/testing criteria are therefore
+  not satisfied in the current worktree. Earlier test and coverage values in `docs/DEVELOPMENT.md`
+  are historical and do not describe the current checkout.
 
-## Checks
+## Code checks
 
 Run backend checks from `backend/`:
 
 ```powershell
-$env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5433/tickets_test"
-uv run pytest --cov=app --cov-report=term-missing
-uv run ruff check app tests alembic scripts
+uv run ruff check app alembic scripts
 uv run mypy app scripts
-Remove-Item Env:TEST_DATABASE_URL
 ```
 
 Run frontend checks from `frontend/`:
 
 ```powershell
 npm run lint
-npm test -- --run
 npm run build
 ```
 
-Latest verification: backend suite **67 passed**, **98% total coverage**, with **100% service
-coverage**; all 20 frontend tests pass; Ruff, mypy, ESLint, and the production build pass. The
-backend still has one upstream Starlette/httpx deprecation warning. The browser flow was exercised
-for admin login, event creation, booking quantity/price, and submitting a booking. Responsive
-layout was checked at 801px and 390px with no horizontal overflow.
+Automated test source files were removed at the project owner's request. CI now runs lint/type
+checks and a production build; it does not run automated tests or produce coverage reports. Ruff,
+mypy, ESLint, and the production build were verified after the test files were removed. The browser
+flow was exercised for admin login, event creation, booking quantity/price, and submitting a
+booking. Responsive layout was checked at 801px and 390px with no horizontal overflow.
 
 ## Documentation
 
@@ -128,9 +126,9 @@ is included unless it can be captured directly from the real application/session
 **Tool used:** GitHub Copilot (Copilot SDK in VS Code).
 
 **How it was used:** Reviewed the supplied assessment and playbook, scaffolded the initial
-configuration and React app, and contributed to the health, authentication, and event
-tests; security utilities; API layers; migrations; and project documentation. The recorded test
-and build results are actual command output from this workspace.
+configuration and React app, and contributed to backend behavior, security utilities, API layers,
+migrations, frontend features, and project documentation. The test and build results in the
+development log are historical command output from before the test sources were removed.
 
 **Reflection:** Please add your personal account of what AI accelerated, what required correction,
 and what you personally reviewed before submission. This is intentionally left to the author.

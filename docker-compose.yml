@@ -15,19 +15,5 @@ services:
       timeout: 5s
       retries: 10
 
-  db_test:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: tickets_test
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5433:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d tickets_test"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
 volumes:
   postgres_data:

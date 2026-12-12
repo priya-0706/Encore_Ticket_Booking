@@ -45,21 +45,19 @@ after a successful login, the API issues a token and the frontend stores and sen
 From the repository root:
 
 ```powershell
-docker compose up -d db db_test
+docker compose up -d db
 docker compose ps
 ```
 
-Compose starts two PostgreSQL 16 databases:
+Compose starts the PostgreSQL 16 application database:
 
 | Service | Host address | Database | Purpose |
 |---|---|---|---|
 | `db` | `localhost:5432` | `tickets` | Local application data |
-| `db_test` | `localhost:5433` | `tickets_test` | Automated backend tests |
 
 The development database uses the named Docker volume `postgres_data`, mounted at
 `/var/lib/postgresql/data`, so its data survives container restarts and ordinary
-`docker compose down`. The test database is separate and should only contain disposable test data.
-The Compose username/password in the example are for local development only.
+`docker compose down`. The Compose username/password in the example are for local development only.
 
 ## 3. Install, migrate, seed, and run the backend
 
@@ -98,17 +96,12 @@ The frontend calls this project's API using `VITE_API_URL` (default
 `http://localhost:8000/api`). No external payment, maps, email, or other third-party API is
 configured or required.
 
-## 5. Run checks
-
-Backend checks use the test database on port 5433:
+## 5. Run code checks
 
 ```powershell
 Set-Location backend
-$env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5433/tickets_test"
-uv run pytest --cov=app --cov-report=term-missing
-uv run ruff check app tests alembic scripts
+uv run ruff check app alembic scripts
 uv run mypy app scripts
-Remove-Item Env:TEST_DATABASE_URL
 ```
 
 Frontend checks:
@@ -116,9 +109,11 @@ Frontend checks:
 ```powershell
 Set-Location frontend
 npm run lint
-npm test -- --run
 npm run build
 ```
+
+Automated test source files were removed at the project owner's request. The checks above do not
+run automated tests or generate coverage reports.
 
 ## Troubleshooting
 
