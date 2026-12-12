@@ -21,6 +21,7 @@ function renderAboutPanel(role) {
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/about" element={<h1>About Encore</h1>} />
+            <Route path="/contact" element={<h1>Contact us</h1>} />
           </Route>
         </Routes>
       </AuthProvider>
@@ -36,6 +37,7 @@ describe("AppLayout", () => {
     renderAboutPanel(role);
 
     expect(screen.getByRole("link", { name: "About us" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Contact us" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "About Encore" })).toBeVisible();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Encore Events");
     if (isAdmin) {

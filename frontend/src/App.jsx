@@ -9,6 +9,7 @@ import { AboutPage } from "./pages/AboutPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AuthPage } from "./pages/AuthPage";
 import { BookingsPage } from "./pages/BookingsPage";
+import { ContactPage } from "./pages/ContactPage";
 import { EventsPage } from "./pages/EventsPage";
 import "./App.css";
 const queryClient = new QueryClient({
@@ -49,6 +50,7 @@ function App() {
                 <Route path="/events" element={<EventsPage />} />
                 <Route path="/bookings" element={<BookingsPage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
               </Route>
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route element={<AppLayout />}>

@@ -42,6 +42,14 @@ export function AppLayout() {
           >
             About us
           </NavLink>
+          <NavLink
+            to="/contact"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
+            Contact us
+          </NavLink>
           {user?.role === "admin" && (
             <NavLink
               to="/admin"

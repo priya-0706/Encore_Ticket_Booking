@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export function AboutPage() {
   return (
     <section className="about-page">
@@ -35,6 +37,39 @@ export function AboutPage() {
             listings and available seats.
           </p>
         </article>
+      </div>
+      <div className="about-how">
+        <p className="eyebrow">A SIMPLE WAY TO MAKE A PLAN</p>
+        <h2>How Encore works</h2>
+        <div className="about-role-grid">
+          <article className="about-role">
+            <span>FOR ATTENDEES</span>
+            <h3>For attendees</h3>
+            <ul>
+              <li>Search events by name, venue, category, date, and price.</li>
+              <li>Choose a ticket quantity and review the total before booking.</li>
+              <li>Keep track of bookings and cancel when the event rules allow.</li>
+            </ul>
+          </article>
+          <article className="about-role">
+            <span>FOR EVENT ADMINS</span>
+            <h3>For event admins</h3>
+            <ul>
+              <li>Create and update event listings for the community.</li>
+              <li>Manage available seats as plans and capacity change.</li>
+              <li>Keep the event lineup accurate from the admin panel.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+      <div className="about-promise">
+        <p className="eyebrow">BUILT AROUND CLEAR BOOKING RULES</p>
+        <p>
+          Ticket totals use the price shown when a booking is made. Bookings
+          respect available seats, and eligible cancellations return seats to
+          the event.
+        </p>
+        <Link to="/contact">Questions? Contact us</Link>
       </div>
     </section>
   );
