@@ -8,7 +8,15 @@ function queryString(filters) {
 }
 export function getEvents(filters = {}) {
   const query = queryString(filters);
-  return apiRequest(`/events${query ? `?${query}` : ""}`);
+  const hasSearchFilters = Object.entries(filters).some(
+    ([key, value]) =>
+      key !== "page" &&
+      key !== "page_size" &&
+      value !== undefined &&
+      value !== "",
+  );
+  const endpoint = hasSearchFilters ? "/events/search" : "/events";
+  return apiRequest(`${endpoint}${query ? `?${query}` : ""}`);
 }
 export function getMyBookings() {
   return apiRequest("/bookings/me");
