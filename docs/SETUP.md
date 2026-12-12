@@ -74,8 +74,10 @@ uv run uvicorn app.main:app --reload --port 8000
 ```
 
 The seed command creates the admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`; run
-it after migrations. The API is at `http://localhost:8000`, and its interactive documentation is
-at `http://localhost:8000/docs`.
+it after migrations. It is create-only: if that admin email already exists, it reports that and
+does not replace the stored password hash. Changing `ADMIN_PASSWORD` alone will not reset an
+existing account. The API is at `http://localhost:8000`, and its interactive documentation is at
+`http://localhost:8000/docs`.
 
 ## 4. Run the frontend
 
@@ -125,6 +127,12 @@ npm run build
 The backend cannot find `JWT_SECRET`. Confirm that `.env` exists in the repository root (not only
 inside `backend/`) and has a non-empty `JWT_SECRET` value at least 32 bytes long. Restart Uvicorn
 after editing `.env`.
+
+### Admin login returns 401 after the seed says the account already exists
+
+The seed command does not reset an existing admin's password. The password in `.env` only applies
+when the account is first created; an existing account's stored password hash must be reset
+explicitly.
 
 ### Login fails after changing `JWT_SECRET`
 
