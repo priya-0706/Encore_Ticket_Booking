@@ -10,7 +10,7 @@ from app.core.security import (
     verify_password,
 )
 
-SECRET = "test-secret-for-security-tests"
+SECRET = "test-secret-for-security-tests-that-is-at-least-32-bytes"
 
 
 def test_password_hash_is_argon2_and_verifies_password() -> None:
