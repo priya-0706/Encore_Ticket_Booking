@@ -1,0 +1,53 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { EventCard } from './EventCard'
+import type { Event } from '../types/api'
+
+const future = new Date(Date.now() + 86_400_000).toISOString()
+
+function makeEvent(overrides: Partial<Event> = {}): Event {
+  return {
+    id: 'event-1',
+    event_code: 'NOOR-001',
+    name: 'Midnight Jazz',
+    venue: 'Blue Hall',
+    category: 'concert',
+    starts_at: future,
+    ticket_price: '35.00',
+    seats_available: 5,
+    created_at: future,
+    updated_at: future,
+    ...overrides,
+  }
+}
+
+describe('EventCard', () => {
+  it('disables booking for sold-out and already-started events', () => {
+    const onBook = vi.fn()
+    render(
+      <>
+        <EventCard event={makeEvent({ id: 'sold-out', seats_available: 0 })} onBook={onBook} />
+        <EventCard
+          event={makeEvent({ id: 'started', starts_at: new Date(Date.now() - 1000).toISOString() })}
+          onBook={onBook}
+        />
+      </>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Sold out' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Started' })).toBeDisabled()
+    expect(onBook).not.toHaveBeenCalled()
+  })
+
+  it('limits ticket quantity to seats left and displays the live total', () => {
+    render(<EventCard event={makeEvent({ seats_available: 2 })} onBook={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: /book tickets/i }))
+
+    const dialog = screen.getByRole('dialog', { name: /book midnight jazz/i })
+    const increment = within(dialog).getByRole('button', { name: 'Increase tickets' })
+    fireEvent.click(increment)
+
+    expect(within(dialog).getByText('$70.00')).toBeVisible()
+    expect(increment).toBeDisabled()
+  })
+})
