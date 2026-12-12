@@ -1,8 +1,11 @@
 from datetime import UTC, datetime, timedelta
+import os
+from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
@@ -327,3 +330,45 @@ def test_cancel_unknown_booking_returns_not_found(
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_parallel_bookings_never_oversell(
+    concurrent_client: TestClient,
+    db_session: Session,
+) -> None:
+    engine = create_engine(os.environ["TEST_DATABASE_URL"])
+    try:
+        with Session(engine) as session:
+            admin = User(
+                name="Concurrent Admin",
+                email=f"{uuid4()}@example.com",
+                password_hash="not-used",
+                role=UserRole.ADMIN,
+            )
+            session.add(admin)
+            session.commit()
+            admin_token = create_access_token(
+                subject=str(admin.id),
+                role=admin.role.value,
+                secret_key=TEST_JWT_SECRET,
+                expires_delta=timedelta(minutes=5),
+            )
+    finally:
+        engine.dispose()
+
+    admin_headers_value = {"Authorization": f"Bearer {admin_token}"}
+    event = create_event(concurrent_client, admin_headers_value, seats=4)
+    user_token = create_user_token(concurrent_client, "parallel-booker@example.com")
+
+    def make_request(_: int):
+        return book(concurrent_client, event["id"], user_token)
+
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        responses = list(executor.map(make_request, range(10)))
+
+    successes = [response for response in responses if response.status_code == 201]
+    rejected = [response for response in responses if response.status_code == 409]
+
+    assert len(successes) == 4
+    assert len(rejected) == 6
+    assert available_seats(db_session, event["id"]) == 0
