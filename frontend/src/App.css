@@ -78,9 +78,10 @@
 .alert--error { border: 1px solid #f0ceca; color: #8a3834; background: #fff3f1; }
 .alert--notice { border: 1px solid #d9e7bf; color: #465e30; background: #f1f7e7; }
 .alert button { border: 0; color: inherit; background: transparent; font-size: 18px; }
-.event-skeleton, .booking-skeleton { min-height: 270px; border-radius: 6px; background: linear-gradient(100deg,#eeeae2 20%,#f8f6f1 40%,#eeeae2 60%); background-size: 200% 100%; animation: shimmer 1.6s infinite; }
+.event-skeleton, .booking-skeleton { min-height: 270px; border-radius: 6px; background: linear-gradient(100deg,#eeeae2 20%,#f8f6f1 40%,#eeeae2 60%); background-size: 200% 100%; animation: shimmer 2.4s ease-in-out infinite; }
 .booking-skeleton { min-height: 130px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .event-skeleton, .booking-skeleton { animation: none; } }
 
 .dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(24,31,26,.58); backdrop-filter: blur(3px); }
 .booking-dialog { position: relative; width: min(100%, 440px); padding: 32px; border: 1px solid #efede7; border-radius: 8px; background: var(--paper); box-shadow: 0 24px 80px rgba(0,0,0,.2); }
