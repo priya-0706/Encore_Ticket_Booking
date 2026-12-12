@@ -86,9 +86,11 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
 Run backend checks from `backend/`:
 
 ```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5433/tickets_test"
 uv run pytest --cov=app --cov-report=term-missing
-uv run ruff check app tests alembic
-uv run mypy app
+uv run ruff check app tests alembic scripts
+uv run mypy app scripts
+Remove-Item Env:TEST_DATABASE_URL
 ```
 
 Run frontend checks from `frontend/`:
@@ -107,6 +109,7 @@ layout was checked at 801px and 390px with no horizontal overflow.
 
 ## Documentation
 
+- [docs/SETUP.md](docs/SETUP.md): Windows local setup, PostgreSQL, JWT secret, and run instructions
 - [docs/SPEC.md](docs/SPEC.md): extracted assessment requirements
 - [docs/API.md](docs/API.md): planned API routes and error contract
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): implementation sequence, design notes, and verified work log
