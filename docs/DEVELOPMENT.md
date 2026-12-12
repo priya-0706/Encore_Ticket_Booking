@@ -108,6 +108,8 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
 - Per the user's clarified preference, frontend source, tests, and Vite config use JavaScript/JSX
   rather than the TypeScript frontend prescribed by the assessment playbook. The backend remains
   Python/FastAPI as specified.
+- Tailwind is used for shared layout utilities and reusable base styles via `@apply`; custom CSS
+  remains for the Encore artwork, gradients, and responsive visual details.
 - Latest frontend checks: **7 tests pass**, ESLint passes, and `vite build` succeeds.
 - Browser smoke flow verified admin login, event creation, opening the booking dialog, changing
   quantity to 2, the displayed `$70.00` total, and successful booking.

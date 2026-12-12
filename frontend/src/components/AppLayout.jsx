@@ -8,15 +8,15 @@ export function AppLayout() {
     navigate("/login");
   }
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <div className="app-shell flex min-h-screen flex-col">
+      <header className="topbar sticky top-0 z-20 flex h-[70px] items-center justify-between">
         <NavLink className="brand" to="/events" aria-label="Encore home">
           <span className="brand-mark">e</span>
           <span>
             encore<span className="brand-period">.</span>
           </span>
         </NavLink>
-        <nav className="topbar-nav" aria-label="Main navigation">
+        <nav className="topbar-nav flex h-full items-center gap-8" aria-label="Main navigation">
           <NavLink
             to="/events"
             className={({ isActive }) =>
@@ -44,7 +44,7 @@ export function AppLayout() {
             </NavLink>
           )}
         </nav>
-        <div className="topbar-account">
+        <div className="topbar-account flex items-center gap-2.5">
           <span className="avatar" aria-hidden="true">
             {user?.name.slice(0, 1).toUpperCase()}
           </span>
@@ -55,10 +55,10 @@ export function AppLayout() {
           </button>
         </div>
       </header>
-      <main className="page-main">
+      <main className="page-main w-full flex-1">
         <Outlet />
       </main>
-      <footer className="site-footer">
+      <footer className="site-footer flex items-center justify-between">
         <span>
           encore<span className="brand-period">.</span>
         </span>

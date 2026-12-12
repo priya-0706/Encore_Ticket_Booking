@@ -1,12 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  @apply bg-[#f7f5f0] text-[#20231f] antialiased;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #20231f;
-  background: #f7f5f0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
   --ink: #20231f;
   --muted: #777a73;
   --paper: #f7f5f0;
@@ -16,24 +14,27 @@
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
-* { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
-button, input, select { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-a { color: inherit; }
+@layer base {
+  * { @apply box-border; }
+  html { @apply min-w-[320px] scroll-smooth; }
+  body { @apply m-0 min-w-[320px] min-h-screen; }
+  button, input, select { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+  a { @apply text-inherit; }
+}
+
 ::selection { color: var(--ink); background: var(--green); }
-:focus-visible { outline: 3px solid #6ca52e; outline-offset: 3px; }
+:focus-visible { @apply outline outline-[3px] outline-offset-[3px] outline-[#6ca52e]; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.muted { color: var(--muted); }
-.eyebrow { margin: 0; color: #777a73; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.muted { @apply text-[#777a73]; }
+.eyebrow { @apply m-0 text-[10px] font-extrabold tracking-[.16em] uppercase; color: #777a73; }
 .eyebrow--light { color: #c9ef74; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-.brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; color: #263322; background: var(--green); font-family: var(--serif); font-size: 22px; font-style: italic; font-weight: 700; }
+.brand { @apply inline-flex items-center gap-[9px] text-[21px] font-[780] tracking-[-.06em] no-underline; color: var(--ink); }
+.brand-mark { @apply grid h-[30px] w-[30px] place-items-center rounded-full text-[22px] font-bold italic; color: #263322; background: var(--green); font-family: var(--serif); }
 .brand-period { color: #8ab943; }
-.button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 10px; padding: 0 17px; border: 1px solid transparent; border-radius: 5px; font-size: 12px; font-weight: 750; text-decoration: none; transition: background .18s ease, transform .18s ease, border-color .18s ease; }
+.button { @apply inline-flex min-h-[42px] items-center justify-center gap-[10px] rounded-[5px] border border-transparent px-[17px] text-xs font-[750] no-underline; transition: background .18s ease, transform .18s ease, border-color .18s ease; }
 .button:hover:not(:disabled) { transform: translateY(-1px); }
 .button:disabled { opacity: .56; }
 .button--primary { color: #24311f; background: var(--green); }
@@ -42,7 +43,7 @@ a { color: inherit; }
 .button--outline:hover:not(:disabled) { border-color: #84887e; background: #fff; }
 .button--subtle { color: #76796f; background: #ebe9e2; }
 .button--light { color: var(--ink); background: #fff; }
-.button--wide { width: 100%; }
-.fine-print { margin: 12px 0 0; color: #999b93; text-align: center; font-size: 10px; }
-.text-link { display: inline-flex; gap: 12px; color: #d8f39a; font-size: 12px; font-weight: 750; text-decoration: none; }
+.button--wide { @apply w-full; }
+.fine-print { @apply mt-3 text-center text-[10px]; color: #999b93; }
+.text-link { @apply inline-flex gap-3 text-xs font-[750] no-underline; color: #d8f39a; }
 .text-link:hover { color: #fff; }
