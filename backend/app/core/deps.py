@@ -25,11 +25,12 @@ def get_current_user(
     if token is None:
         raise UnauthorizedError()
 
+    settings = get_settings()
     try:
         claims = decode_access_token(
             token,
-            secret_key=get_settings().jwt_signing_key,
-            algorithm=get_settings().jwt_algorithm,
+            secret_key=settings.jwt_signing_key,
+            algorithm=settings.jwt_algorithm,
         )
         subject = claims.get("sub")
         if not isinstance(subject, str):
