@@ -50,12 +50,30 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
 - Starlette currently emits a deprecation warning because this environment's latest TestClient uses
   `httpx`; test behavior passes, but the warning should be reviewed when dependencies are finalized.
 
+### Phase 3: Events
+
+- Added the PostgreSQL `events` table with a UUID primary key, unique event code, category enum,
+  timezone-aware start, `NUMERIC(10,2)` price, nonnegative seat check, and timestamps.
+- Added admin-only create/update/delete/add-seats routes, plus authenticated upcoming-event listing
+  and search. Search supports name, venue, category, inclusive date bounds, and inclusive price
+  bounds; list and search responses include pagination metadata.
+- Event create and update validate future timezone-aware dates. Seat inventory is excluded from
+  event updates and can change through the add-seats route.
+- Added injectable `Clock` abstraction for event-time decisions. Duplicate event codes are checked
+  in the service and enforced by a named database constraint.
+- Generated and applied the events migration. Tests cover each search filter independently,
+  combined filters, pagination, past-event exclusion, access control, invalid inputs, updates,
+  deletes, and seat additions.
+- Current backend test suite: **35 passed** against PostgreSQL; total coverage **94%**. Ruff and
+  mypy are clean. The final assessment coverage target is still pending because bookings and some
+  service edge cases are not implemented yet.
+
 ## Component notes
 
-Event management, bookings, the full frontend, and final delivery materials remain unimplemented.
-This is a staged build record; feature descriptions in the assessment and API contract are
-specifications unless this log explicitly records their implementation.
-Do not treat planned or placeholder items in README as completed functionality.
+Bookings, the full frontend, and final delivery materials remain unimplemented. This is a staged
+build record; feature descriptions in the assessment and API contract are specifications unless
+this log explicitly records their implementation. Do not treat planned or placeholder items in
+README as completed functionality.
 
 ## How the current implementation works
 

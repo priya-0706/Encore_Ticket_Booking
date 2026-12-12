@@ -6,10 +6,10 @@ progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Current status
 
-**Phases 1 and 2 are complete.** The backend includes `/health`, PostgreSQL-backed registration
-and login, Argon2 password hashing, JWT authentication, and authorization dependencies. Event
-management, bookings, and the final frontend UI are not implemented yet. The current frontend is
-the React/Vite starter screen.
+**Phases 1–3 are complete.** The backend includes `/health`, PostgreSQL-backed registration and
+login, JWT authentication, and event administration, listing, search, and seat additions. Booking
+workflows and the final frontend UI are not implemented yet. The current frontend is the React/Vite
+starter screen.
 
 ## Technology
 
@@ -76,10 +76,10 @@ npm test -- --run
 npm run build
 ```
 
-Verified so far: backend health, authentication endpoint, security, and authorization tests
-**13 passed** against PostgreSQL; Ruff and mypy are clean. Frontend smoke test **1 passed**, ESLint
-is clean, and the Vite production build succeeds. These results cover implemented phases only, not
-the complete assessment.
+Verified so far: backend health, authentication, authorization, and event tests **35 passed**
+against PostgreSQL; current backend coverage is **94%**. Ruff and mypy are clean. Frontend smoke
+test **1 passed**, ESLint is clean, and the Vite production build succeeds. These results cover
+implemented phases only, not the complete assessment or final 100% services coverage target.
 
 ## Documentation
 
@@ -98,9 +98,9 @@ corresponding application features are implemented and verified.
 **Tool used:** GitHub Copilot (Copilot SDK in VS Code).
 
 **How it was used:** Reviewed the supplied assessment and playbook, scaffolded the initial
-configuration and React TypeScript app, and contributed to the health and authentication tests,
-security utilities, API layers, migration setup, and project documentation. The recorded test and
-build results are actual command output from this workspace.
+configuration and React TypeScript app, and contributed to the health, authentication, and event
+tests; security utilities; API layers; migrations; and project documentation. The recorded test
+and build results are actual command output from this workspace.
 
 **Reflection:** TODO — add your own honest account of what AI accelerated, what required correction,
 and what you personally reviewed before submission.
