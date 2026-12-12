@@ -32,12 +32,49 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
   GREEN commit `3841c14` passes with HTTP 200 and `{"status":"ok"}`.
 - Added GitHub Actions jobs for backend lint/type checks/tests and frontend lint/tests/build.
 - Verified so far: health test (1 passed), Ruff, mypy, ESLint, Vitest (1 passed), and Vite production
-  build. The local Docker engine is unavailable, so PostgreSQL service startup and DB-backed tests
-  could not be run locally yet.
+  build. Docker Desktop was then started and both PostgreSQL containers reached healthy status.
+
+### Phase 2: Authentication
+
+- Added PostgreSQL-backed `users` persistence with UUID identifiers, unique email constraint,
+  lowercased email, and a role that defaults to `user`.
+- Added Argon2 hashing/verification, HS256 JWT creation and decoding, required token claims,
+  expiration checking, and secret-length validation.
+- Added `POST /api/auth/register` and `POST /api/auth/login`. Duplicate email returns 409;
+  unknown email and wrong password share the same 401 response. Tokens include the user ID and role.
+- Added bearer-token and admin authorization dependencies; tokens are checked against the current
+  user row so deleted users and stale role claims cannot authenticate.
+- Generated and applied the initial Alembic users migration to the development PostgreSQL database.
+- Auth RED tests first returned 404 against the live PostgreSQL test database. After implementation,
+  auth endpoint, dependency, security, and health tests pass: **13 passed**. Ruff and mypy are clean.
+- Starlette currently emits a deprecation warning because this environment's latest TestClient uses
+  `httpx`; test behavior passes, but the warning should be reviewed when dependencies are finalized.
 
 ## Component notes
 
-The API and application layers beyond the health endpoint remain unimplemented. This is a staged
-build record; the contract and feature descriptions elsewhere are specifications, not claims that
-those features are already available.
+Event management, bookings, the full frontend, and final delivery materials remain unimplemented.
+This is a staged build record; feature descriptions in the assessment and API contract are
+specifications unless this log explicitly records their implementation.
 Do not treat planned or placeholder items in README as completed functionality.
+
+## How the current implementation works
+
+- `app/main.py` creates the FastAPI application and mounts the auth router under `/api`.
+- Auth request/response data is validated by Pydantic schemas. The router delegates to
+  `AuthService`; the service applies the account rules and calls `UserRepository` for SQLAlchemy
+  access. The repository owns queries and persistence.
+- Registration normalizes email, checks for an existing account, hashes the password with Argon2,
+  and relies on a named database unique constraint as the final duplicate guard. Registration sets
+  the role in the service, not from request data.
+- Login uses one generic unauthorized error for an unknown account and an incorrect password.
+  Successful login returns a signed HS256 JWT with subject, role, issue time, and expiry.
+- `get_current_user` validates the token and fetches the user from PostgreSQL; authorization uses
+  that current database role. `require_admin` rejects non-admin users with the shared 403 error.
+- App errors serialize to `{ "error": { "code", "message", "details" } }`. Request validation
+  errors still use FastAPI's default shape and are scheduled for the hardening phase.
+- The test fixture refuses non-PostgreSQL URLs and refuses the development DB URL. Each
+  integration test uses a PostgreSQL connection wrapped in an outer transaction; session commits
+  use savepoints, and fixture teardown rolls back and drops the test schema.
+- Alembic reads `DATABASE_URL` from the process environment or root `.env`. Migration scripts are
+  formatted by Ruff after generation. The initial users migration has been applied to the
+  development database.

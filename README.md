@@ -6,9 +6,10 @@ progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Current status
 
-**Foundation phase only.** The current application includes a FastAPI `/health` endpoint and the
-React/Vite starter screen. Authentication, event management, bookings, and the final UI are not
-implemented yet. The API contract is being established in [docs/API.md](docs/API.md).
+**Phases 1 and 2 are complete.** The backend includes `/health`, PostgreSQL-backed registration
+and login, Argon2 password hashing, JWT authentication, and authorization dependencies. Event
+management, bookings, and the final frontend UI are not implemented yet. The current frontend is
+the React/Vite starter screen.
 
 ## Technology
 
@@ -21,35 +22,40 @@ implemented yet. The API contract is being established in [docs/API.md](docs/API
 
 Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
 
-1. Copy `.env.example` to `.env` and replace the example secrets.
+1. Copy `.env.example` to `.env` and replace the example secrets:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
 2. Start the development and test databases:
 
    ```powershell
    docker compose up -d db db_test
    ```
 
-3. Run the backend:
+3. Install backend dependencies and apply migrations:
 
    ```powershell
    Set-Location backend
    uv sync --extra dev
+   uv run alembic upgrade head
+   ```
+
+4. Run the backend:
+
+   ```powershell
+   Set-Location backend
    uv run uvicorn app.main:app --reload --port 8000
    ```
 
    The health endpoint is available at `http://localhost:8000/health`.
-4. Run the frontend in another terminal:
+5. Run the frontend in another terminal:
 
    ```powershell
    Set-Location frontend
    npm ci
    npm run dev
-   ```
-
-5. Apply database migrations after they are added:
-
-   ```powershell
-   Set-Location backend
-   uv run alembic upgrade head
    ```
 
 ## Checks
@@ -58,7 +64,7 @@ Run backend checks from `backend/`:
 
 ```powershell
 uv run pytest --cov=app --cov-report=term-missing
-uv run ruff check app tests
+uv run ruff check app tests alembic
 uv run mypy app
 ```
 
@@ -70,10 +76,10 @@ npm test -- --run
 npm run build
 ```
 
-Verified foundation results so far: backend health test **1 passed**, frontend smoke test
-**1 passed**, Ruff and mypy clean, ESLint clean, and production build successful. PostgreSQL-backed
-tests are not yet available locally because the Docker engine is not running. These results cover
-the foundation only, not the complete assessment.
+Verified so far: backend health, authentication endpoint, security, and authorization tests
+**13 passed** against PostgreSQL; Ruff and mypy are clean. Frontend smoke test **1 passed**, ESLint
+is clean, and the Vite production build succeeds. These results cover implemented phases only, not
+the complete assessment.
 
 ## Documentation
 
@@ -92,8 +98,9 @@ corresponding application features are implemented and verified.
 **Tool used:** GitHub Copilot (Copilot SDK in VS Code).
 
 **How it was used:** Reviewed the supplied assessment and playbook, scaffolded the initial
-configuration and React TypeScript app, and created the health endpoint test and implementation.
-The recorded test and build results are actual command output from this workspace.
+configuration and React TypeScript app, and contributed to the health and authentication tests,
+security utilities, API layers, migration setup, and project documentation. The recorded test and
+build results are actual command output from this workspace.
 
 **Reflection:** TODO — add your own honest account of what AI accelerated, what required correction,
 and what you personally reviewed before submission.
