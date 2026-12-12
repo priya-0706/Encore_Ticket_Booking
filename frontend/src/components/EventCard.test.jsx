@@ -59,4 +59,16 @@ describe("EventCard", () => {
     expect(within(dialog).getByText("$70.00")).toBeVisible();
     expect(increment).toBeDisabled();
   });
+
+  it("renders the booking dialog outside the event card", () => {
+    const { container } = render(
+      <EventCard event={makeEvent()} now={now} onBook={vi.fn()} />,
+    );
+
+    fireEvent.click(
+      within(container).getByRole("button", { name: /book tickets/i }),
+    );
+
+    expect(within(container).getByRole("dialog").closest(".event-card")).toBeNull();
+  });
 });
