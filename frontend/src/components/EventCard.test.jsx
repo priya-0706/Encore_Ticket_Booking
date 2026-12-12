@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventCard } from "./EventCard";
 const future = new Date(Date.now() + 86_400_000).toISOString();
 const now = Date.now();
+afterEach(cleanup);
 function makeEvent(overrides = {}) {
   return {
     id: "event-1",
@@ -61,14 +68,10 @@ describe("EventCard", () => {
   });
 
   it("renders the booking dialog outside the event card", () => {
-    const { container } = render(
-      <EventCard event={makeEvent()} now={now} onBook={vi.fn()} />,
-    );
+    render(<EventCard event={makeEvent()} now={now} onBook={vi.fn()} />);
 
-    fireEvent.click(
-      within(container).getByRole("button", { name: /book tickets/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /book tickets/i }));
 
-    expect(within(container).getByRole("dialog").closest(".event-card")).toBeNull();
+    expect(screen.getByRole("dialog").closest(".event-card")).toBeNull();
   });
 });
