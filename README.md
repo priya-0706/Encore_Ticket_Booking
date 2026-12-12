@@ -15,7 +15,7 @@ administration. Remaining delivery work is listed in [docs/DEVELOPMENT.md](docs/
 
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2
 - Database: PostgreSQL 16
-- Frontend: React 18, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query
+- Frontend: React 18, JavaScript/JSX, Vite, Tailwind CSS, React Router, TanStack Query
 - Tests and checks: pytest, pytest-cov, Ruff, mypy, Vitest, React Testing Library, MSW, ESLint, Prettier
 
 ## Run locally
@@ -66,6 +66,21 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
    npm run dev
    ```
 
+## Services and local configuration
+
+- Docker Compose starts PostgreSQL 16. The development database is `tickets` on `localhost:5432`;
+  its named Docker volume `postgres_data` is mounted at `/var/lib/postgresql/data` so data survives
+  container restarts. The separate test database is `tickets_test` on `localhost:5433` and is
+  intended for tests, not persistent application data.
+- FastAPI is the application's only API service. It runs at `http://localhost:8000`; interactive
+  API documentation is at `http://localhost:8000/docs`. The React app runs at
+  `http://localhost:5173` and calls it using `VITE_API_URL`.
+- No external maps, payments, email, or third-party API keys are used. You only need the local
+  database and this project's backend API for the implemented flows.
+- Replace `JWT_SECRET` with a random value of at least 32 bytes, and set `ADMIN_EMAIL` /
+  `ADMIN_PASSWORD` before running the seed script. The Compose database credentials in the
+  example are for local development only.
+
 ## Checks
 
 Run backend checks from `backend/`:
@@ -107,7 +122,7 @@ is included unless it can be captured directly from the real application/session
 **Tool used:** GitHub Copilot (Copilot SDK in VS Code).
 
 **How it was used:** Reviewed the supplied assessment and playbook, scaffolded the initial
-configuration and React TypeScript app, and contributed to the health, authentication, and event
+configuration and React app, and contributed to the health, authentication, and event
 tests; security utilities; API layers; migrations; and project documentation. The recorded test
 and build results are actual command output from this workspace.
 

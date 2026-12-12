@@ -105,7 +105,10 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
   admin route gating, cancellation visibility, and event-card booking rules.
 - Fixed the filter layout after measuring horizontal overflow at tablet width. Browser checks at
   801px and 390px show document width equals viewport width.
-- Latest frontend checks: **7 tests pass**, ESLint passes, and `tsc -b && vite build` succeeds.
+- Per the user's clarified preference, frontend source, tests, and Vite config use JavaScript/JSX
+  rather than the TypeScript frontend prescribed by the assessment playbook. The backend remains
+  Python/FastAPI as specified.
+- Latest frontend checks: **7 tests pass**, ESLint passes, and `vite build` succeeds.
 - Browser smoke flow verified admin login, event creation, opening the booking dialog, changing
   quantity to 2, the displayed `$70.00` total, and successful booking.
 
@@ -113,8 +116,8 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
 
 Implementation work is complete for the main backend and frontend flows. Remaining delivery work:
 capture genuine screenshots into `docs/screenshots/`, add raw unedited assessment-session exports
-to `prompts/` where available, complete the author's personal AI-use reflection, and raise service
-coverage to 100%. These items are not represented as complete.
+to `prompts/` where available, and complete the author's personal AI-use reflection. These items
+are not represented as complete.
 
 ## How the current implementation works
 
@@ -141,3 +144,6 @@ coverage to 100%. These items are not represented as complete.
   bearer token, surfaces API error codes/messages, and dispatches an auth-expired event on 401.
 - React Router wraps private and admin-only screens in `ProtectedRoute`; TanStack Query fetches and
   invalidates event and booking data. MSW-backed tests run in Vitest's jsdom environment.
+- Docker Compose persists development PostgreSQL data with the `postgres_data` named volume mounted
+  at `/var/lib/postgresql/data`; the isolated test database is available on host port 5433. No
+  external third-party API is configured or required; the UI only calls this project's FastAPI API.
