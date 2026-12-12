@@ -4,6 +4,7 @@ import { EventCard } from './EventCard'
 import type { Event } from '../types/api'
 
 const future = new Date(Date.now() + 86_400_000).toISOString()
+const now = Date.now()
 
 function makeEvent(overrides: Partial<Event> = {}): Event {
   return {
@@ -26,9 +27,10 @@ describe('EventCard', () => {
     const onBook = vi.fn()
     render(
       <>
-        <EventCard event={makeEvent({ id: 'sold-out', seats_available: 0 })} onBook={onBook} />
+        <EventCard event={makeEvent({ id: 'sold-out', seats_available: 0 })} now={now} onBook={onBook} />
         <EventCard
-          event={makeEvent({ id: 'started', starts_at: new Date(Date.now() - 1000).toISOString() })}
+          event={makeEvent({ id: 'started', starts_at: new Date(now - 1000).toISOString() })}
+          now={now}
           onBook={onBook}
         />
       </>,
@@ -40,7 +42,7 @@ describe('EventCard', () => {
   })
 
   it('limits ticket quantity to seats left and displays the live total', () => {
-    render(<EventCard event={makeEvent({ seats_available: 2 })} onBook={vi.fn()} />)
+    render(<EventCard event={makeEvent({ seats_available: 2 })} now={now} onBook={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: /book tickets/i }))
 
     const dialog = screen.getByRole('dialog', { name: /book midnight jazz/i })

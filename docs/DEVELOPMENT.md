@@ -83,12 +83,38 @@ commit a failing test (RED), implement only what makes it pass (GREEN), and refa
 - Full PostgreSQL backend suite: **53 passed**, **94% total coverage**. Ruff, mypy, and frontend
   lint/test/build pass. One existing Starlette TestClient deprecation warning remains.
 
+### Phase 5: Hardening
+
+- Added the shared JSON error response for application, HTTP, and request-validation failures.
+- Configured CORS from environment settings and added API tags/metadata to OpenAPI.
+- Added database indexes for event start/category and booking user lookup.
+- Added an idempotent admin seed script that reads credentials from environment settings.
+- Verified Alembic metadata matches the migration head; the backend suite passes **67 tests** at
+  **98% total coverage**, with **100% coverage across services**. Ruff and mypy pass. Focused
+  service-edge tests cover constraint races, timezone validation, and missing-event behavior.
+
+### Phase 6: Frontend
+
+- Replaced the starter screen with a responsive Encore interface: login/registration, protected
+  routes, event discovery and filters, event cards, a ticket quantity/total dialog, booking
+  history/cancellation, and admin event management.
+- The API client attaches bearer tokens, translates API errors, and clears stored authentication
+  on HTTP 401. Authentication state is persisted in local storage and admin routes are gated by
+  the current frontend user role.
+- Added Vitest/React Testing Library tests using MSW for login/session persistence, 401 handling,
+  admin route gating, cancellation visibility, and event-card booking rules.
+- Fixed the filter layout after measuring horizontal overflow at tablet width. Browser checks at
+  801px and 390px show document width equals viewport width.
+- Latest frontend checks: **7 tests pass**, ESLint passes, and `tsc -b && vite build` succeeds.
+- Browser smoke flow verified admin login, event creation, opening the booking dialog, changing
+  quantity to 2, the displayed `$70.00` total, and successful booking.
+
 ## Component notes
 
-Hardening, the full frontend, screenshots, and final delivery materials remain unimplemented. This
-is a staged build record; feature descriptions in the assessment and API contract are specifications
-unless this log explicitly records their implementation. Do not treat planned or placeholder items
-in README as completed functionality.
+Implementation work is complete for the main backend and frontend flows. Remaining delivery work:
+capture genuine screenshots into `docs/screenshots/`, add raw unedited assessment-session exports
+to `prompts/` where available, complete the author's personal AI-use reflection, and raise service
+coverage to 100%. These items are not represented as complete.
 
 ## How the current implementation works
 
@@ -103,11 +129,15 @@ in README as completed functionality.
   Successful login returns a signed HS256 JWT with subject, role, issue time, and expiry.
 - `get_current_user` validates the token and fetches the user from PostgreSQL; authorization uses
   that current database role. `require_admin` rejects non-admin users with the shared 403 error.
-- App errors serialize to `{ "error": { "code", "message", "details" } }`. Request validation
-  errors still use FastAPI's default shape and are scheduled for the hardening phase.
+- App, HTTP, and request validation errors serialize to
+  `{ "error": { "code", "message", "details" } }`.
 - The test fixture refuses non-PostgreSQL URLs and refuses the development DB URL. Each
   integration test uses a PostgreSQL connection wrapped in an outer transaction; session commits
   use savepoints, and fixture teardown rolls back and drops the test schema.
 - Alembic reads `DATABASE_URL` from the process environment or root `.env`. Migration scripts are
   formatted by Ruff after generation. The initial users migration has been applied to the
   development database.
+- The frontend's `apiRequest` helper centralizes requests to `VITE_API_URL`, attaches the saved
+  bearer token, surfaces API error codes/messages, and dispatches an auth-expired event on 401.
+- React Router wraps private and admin-only screens in `ProtectedRoute`; TanStack Query fetches and
+  invalidates event and booking data. MSW-backed tests run in Vitest's jsdom environment.

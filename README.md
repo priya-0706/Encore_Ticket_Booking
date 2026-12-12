@@ -1,22 +1,22 @@
 # Event Ticket Booking System
 
-This repository is a staged implementation of the Incubyte event-ticket-booking assessment.
+This repository implements the Incubyte event-ticket-booking assessment.
 The source requirements are recorded in [docs/SPEC.md](docs/SPEC.md), and implementation
 progress is tracked in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Current status
 
-**Phases 1–4 are complete.** The backend includes `/health`, PostgreSQL-backed authentication,
-event administration and search, and transactional booking/cancellation with a concurrency test.
-Hardening and the final frontend UI are still in progress; the current frontend remains the
-React/Vite starter screen.
+**The backend and main application flows are implemented.** This includes PostgreSQL-backed
+authentication, event administration and search, transactional booking/cancellation, API
+hardening, and a responsive React UI for discovery, booking, booking history, and event
+administration. Remaining delivery work is listed in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Technology
 
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2
 - Database: PostgreSQL 16
 - Frontend: React 18, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query
-- Tests and checks: pytest, pytest-cov, Ruff, mypy, Vitest, React Testing Library, ESLint, Prettier
+- Tests and checks: pytest, pytest-cov, Ruff, mypy, Vitest, React Testing Library, MSW, ESLint, Prettier
 
 ## Run locally
 
@@ -42,7 +42,15 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
    uv run alembic upgrade head
    ```
 
-4. Run the backend:
+4. Create the configured admin account:
+
+   ```powershell
+   uv run python scripts/seed_admin.py
+   ```
+
+   Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` first. The seed command is safe to rerun.
+
+5. Run the backend:
 
    ```powershell
    Set-Location backend
@@ -50,7 +58,7 @@ Prerequisites: Python 3.12, Node.js 24, `uv`, npm, and Docker Compose.
    ```
 
    The health endpoint is available at `http://localhost:8000/health`.
-5. Run the frontend in another terminal:
+6. Run the frontend in another terminal:
 
    ```powershell
    Set-Location frontend
@@ -76,10 +84,11 @@ npm test -- --run
 npm run build
 ```
 
-Verified so far: backend health, authentication, authorization, event, and booking tests
-**53 passed** against PostgreSQL; current backend coverage is **94%**. Ruff, mypy, Alembic schema
-check, frontend smoke test (**1 passed**), ESLint, and production build pass. These results cover
-implemented phases only; hardening, final UI, and 100% service coverage remain.
+Latest verification: backend suite **67 passed**, **98% total coverage**, with **100% service
+coverage**; all 7 frontend tests pass; Ruff, mypy, ESLint, and the production build pass. The
+backend still has one upstream Starlette/httpx deprecation warning. The browser flow was exercised
+for admin login, event creation, booking quantity/price, and submitting a booking. Responsive
+layout was checked at 801px and 390px with no horizontal overflow.
 
 ## Documentation
 
@@ -90,8 +99,8 @@ implemented phases only; hardening, final UI, and 100% service coverage remain.
 
 ## Screenshots and submission
 
-Screenshots, final test report, and public repository or Git bundle link will be added after the
-corresponding application features are implemented and verified.
+Screenshots and the raw chat-history exports remain delivery items. No screenshot or session export
+is included unless it can be captured directly from the real application/session.
 
 ## My AI Usage
 
@@ -102,8 +111,8 @@ configuration and React TypeScript app, and contributed to the health, authentic
 tests; security utilities; API layers; migrations; and project documentation. The recorded test
 and build results are actual command output from this workspace.
 
-**Reflection:** TODO — add your own honest account of what AI accelerated, what required correction,
-and what you personally reviewed before submission.
+**Reflection:** Please add your personal account of what AI accelerated, what required correction,
+and what you personally reviewed before submission. This is intentionally left to the author.
 
 **Chat-history export:** TODO — include the raw, unedited export of every assessment-related AI
 session in `prompts/`, as required by the assessment. Do not replace exports with summaries.
