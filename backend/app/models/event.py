@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Index,
     Numeric,
     String,
     UniqueConstraint,
@@ -29,6 +30,8 @@ class Event(Base):
     __table_args__ = (
         UniqueConstraint("event_code", name="uq_events_event_code"),
         CheckConstraint("seats_available >= 0", name="ck_events_seats_nonnegative"),
+        Index("ix_events_starts_at", "starts_at"),
+        Index("ix_events_category", "category"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

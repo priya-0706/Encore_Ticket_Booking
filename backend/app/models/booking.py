@@ -7,6 +7,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     func,
 )
@@ -24,7 +25,10 @@ class BookingStatus(StrEnum):
 
 class Booking(Base):
     __tablename__ = "bookings"
-    __table_args__ = (CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),)
+    __table_args__ = (
+        CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),
+        Index("ix_bookings_user_id", "user_id"),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)

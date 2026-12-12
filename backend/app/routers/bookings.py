@@ -11,6 +11,7 @@ from app.services.booking_service import BookingService
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
+
 @router.get("/me", response_model=BookingListResponse)
 def my_bookings(
     current_user: User = Depends(get_current_user),

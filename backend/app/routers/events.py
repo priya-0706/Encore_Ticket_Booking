@@ -22,6 +22,7 @@ from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
 
+
 @router.post("", response_model=EventResponse, status_code=201)
 def create_event(
     request: EventCreate,
