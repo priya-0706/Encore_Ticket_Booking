@@ -292,3 +292,38 @@ def test_delete_event_returns_no_content(client: TestClient, db_session: Session
     response = client.delete(f"{EVENTS_URL}/{event['id']}", headers=headers)
 
     assert response.status_code == 204
+
+
+def test_delete_event_with_booking_records_returns_conflict(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    headers = headers_for_role(db_session, UserRole.ADMIN)
+    event = create_event(client, headers)
+    registration = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Booking User",
+            "email": "event-delete-booker@example.com",
+            "password": "strong-password-123",
+        },
+    )
+    assert registration.status_code == 201
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "event-delete-booker@example.com",
+            "password": "strong-password-123",
+        },
+    )
+    booking = client.post(
+        f"{EVENTS_URL}/{event['id']}/book",
+        json={"tickets": 1},
+        headers={"Authorization": f"Bearer {login.json()['access_token']}"},
+    )
+    assert booking.status_code == 201
+
+    response = client.delete(f"{EVENTS_URL}/{event['id']}", headers=headers)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_HAS_BOOKINGS"
