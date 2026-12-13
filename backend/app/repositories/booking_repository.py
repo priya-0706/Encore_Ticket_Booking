@@ -14,7 +14,7 @@ class BookingRepository:
         return self.session.scalar(
             select(Booking)
             .where(Booking.id == booking_id)
-            .options(joinedload(Booking.event))
+            .options(joinedload(Booking.event), joinedload(Booking.user))
             .with_for_update(of=Booking)
             .execution_options(populate_existing=True)
         )
@@ -35,6 +35,14 @@ class BookingRepository:
             select(Booking)
             .where(Booking.user_id == user_id)
             .options(joinedload(Booking.event))
+            .order_by(Booking.booked_at.desc())
+        )
+        return list(self.session.scalars(statement))
+
+    def list_all(self) -> list[Booking]:
+        statement = (
+            select(Booking)
+            .options(joinedload(Booking.event), joinedload(Booking.user))
             .order_by(Booking.booked_at.desc())
         )
         return list(self.session.scalars(statement))

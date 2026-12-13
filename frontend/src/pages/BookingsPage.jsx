@@ -63,7 +63,8 @@ export function BookingsPage() {
           {bookingsQuery.data.items.map((booking) => {
             const startsAt = new Date(booking.event.starts_at);
             const canCancel =
-              booking.status === "confirmed" && startsAt.getTime() > now;
+              ["pending", "confirmed"].includes(booking.status) &&
+              startsAt.getTime() > now;
             return (
               <article className="booking-card" key={booking.id}>
                 <div

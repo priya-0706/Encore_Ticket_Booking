@@ -51,14 +51,24 @@ export function AppLayout() {
             Contact us
           </NavLink>
           {user?.role === "admin" && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                isActive ? "nav-link active" : "nav-link"
-              }
-            >
-              Manage events
-            </NavLink>
+            <>
+              <NavLink
+                to="/admin/events"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Admin events
+              </NavLink>
+              <NavLink
+                to="/admin/bookings"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Bookings
+              </NavLink>
+            </>
           )}
         </nav>
         <div className="topbar-account flex items-center gap-2.5">

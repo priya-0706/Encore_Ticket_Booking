@@ -64,11 +64,13 @@ Set-Location backend
 uv sync --extra dev
 uv run alembic upgrade head
 uv run python scripts/seed_admin.py
+uv run python scripts/seed_events.py
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
 The seed script creates the administrator account using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from
-the root `.env`. It is safe to rerun.
+the root `.env`. The event seed script adds six upcoming sample events; both scripts are safe to
+rerun. New bookings remain pending until an administrator confirms them from **Confirm bookings**.
 
 ### 4. Start the frontend
 

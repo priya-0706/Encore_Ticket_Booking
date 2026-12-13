@@ -7,6 +7,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./hooks/useAuth";
 import { AboutPage } from "./pages/AboutPage";
 import { AdminPage } from "./pages/AdminPage";
+import { AdminBookingsPage } from "./pages/AdminBookingsPage";
 import { AuthPage } from "./pages/AuthPage";
 import { BookingsPage } from "./pages/BookingsPage";
 import { ContactPage } from "./pages/ContactPage";
@@ -54,7 +55,12 @@ function App() {
               </Route>
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route element={<AppLayout />}>
-                  <Route path="/admin" element={<AdminPage />} />
+                  <Route
+                    path="/admin"
+                    element={<Navigate to="/admin/events" replace />}
+                  />
+                  <Route path="/admin/events" element={<AdminPage />} />
+                  <Route path="/admin/bookings" element={<AdminBookingsPage />} />
                 </Route>
               </Route>
             </Route>

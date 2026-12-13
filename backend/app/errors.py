@@ -87,6 +87,12 @@ class AlreadyCancelledError(AppError):
     message = "This booking has already been cancelled."
 
 
+class BookingNotPendingError(AppError):
+    status_code = 409
+    code = "BOOKING_NOT_PENDING"
+    message = "Only pending bookings can be confirmed."
+
+
 class EventHasBookingsError(AppError):
     status_code = 409
     code = "EVENT_HAS_BOOKINGS"

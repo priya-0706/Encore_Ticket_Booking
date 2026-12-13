@@ -21,6 +21,12 @@ export function getEvents(filters = {}) {
 export function getMyBookings() {
   return apiRequest("/bookings/me");
 }
+export function getAdminBookings() {
+  return apiRequest("/bookings");
+}
+export function confirmBooking(bookingId) {
+  return apiRequest(`/bookings/${bookingId}/confirm`, { method: "POST" });
+}
 export function bookTickets(eventId, tickets) {
   return apiRequest(`/events/${eventId}/book`, {
     method: "POST",

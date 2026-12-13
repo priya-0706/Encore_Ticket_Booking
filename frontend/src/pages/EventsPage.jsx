@@ -18,7 +18,7 @@ export function EventsPage() {
   const bookingMutation = useMutation({
     mutationFn: ({ eventId, tickets }) => bookTickets(eventId, tickets),
     onSuccess: () => {
-      setNotice("You’re booked! Your plans just got better.");
+      setNotice("Booking requested. It will be confirmed by an administrator.");
       void queryClient.invalidateQueries({ queryKey: ["events"] });
       void queryClient.invalidateQueries({ queryKey: ["bookings"] });
     },

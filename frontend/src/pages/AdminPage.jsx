@@ -9,6 +9,7 @@ import {
 } from "../api/events";
 import { ApiError } from "../api/client";
 import { EventCard } from "../components/EventCard";
+import { AdminNavigation } from "../components/AdminNavigation";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 const blankForm = {
   event_code: "",
@@ -120,6 +121,7 @@ export function AdminPage() {
           The crowd will follow.
         </p>
       </div>
+      <AdminNavigation />
       <div className="admin-layout">
         <form className="admin-form" onSubmit={submitEvent}>
           <div className="admin-form__heading">

@@ -3,6 +3,7 @@ from uuid import UUID
 
 from app.errors import (
     AlreadyCancelledError,
+    BookingNotPendingError,
     CancellationClosedError,
     EventAlreadyStartedError,
     ForbiddenError,
@@ -47,12 +48,25 @@ class BookingService:
             unit_price=unit_price,
             total_price=unit_price * tickets,
             booked_at=now,
-            status=BookingStatus.CONFIRMED,
+            status=BookingStatus.PENDING,
         )
         return self.bookings.add(booking)
 
     def list_for_user(self, user_id: UUID) -> list[Booking]:
         return self.bookings.list_for_user(user_id)
+
+    def list_all(self) -> list[Booking]:
+        return self.bookings.list_all()
+
+    def confirm(self, booking_id: UUID) -> Booking:
+        booking = self.bookings.get_for_update(booking_id)
+        if booking is None:
+            raise NotFoundError()
+        if booking.status != BookingStatus.PENDING:
+            raise BookingNotPendingError()
+
+        booking.status = BookingStatus.CONFIRMED
+        return self.bookings.update(booking)
 
     def cancel(self, booking_id: UUID, user_id: UUID) -> Booking:
         booking = self.bookings.get_for_update(booking_id)

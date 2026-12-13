@@ -16,9 +16,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.event import Event
+from app.models.user import User
 
 
 class BookingStatus(StrEnum):
+    PENDING = "pending"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
 
@@ -49,7 +51,8 @@ class Booking(Base):
             values_callable=lambda statuses: [status.value for status in statuses],
         ),
         nullable=False,
-        default=BookingStatus.CONFIRMED,
+        default=BookingStatus.PENDING,
     )
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     event: Mapped[Event] = relationship(lazy="joined")
+    user: Mapped[User] = relationship(lazy="joined")

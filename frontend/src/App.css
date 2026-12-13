@@ -153,9 +153,17 @@
 .booking-summary { display: grid; gap: 5px; justify-items: end; font-size: 11px; }
 .booking-summary .muted { font-size: 10px; }
 .status-pill { padding: 4px 8px; border-radius: 99px; font-size: 9px; font-weight: 750; text-transform: capitalize; }
+.status-pill--pending { color: #805c16; background: #fbf1d8; }
 .status-pill--confirmed { color: #45632e; background: #edf4e1; }
 .status-pill--cancelled { color: #7d6660; background: #eee9e5; }
 .booking-cancel { min-height: 34px; padding: 0 11px; font-size: 10px; }
+
+.admin-navigation { display: flex; gap: 8px; margin: -10px 0 25px; }
+.admin-navigation a { padding: 9px 13px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: #fff; font-size: 11px; text-decoration: none; }
+.admin-navigation a.active { border-color: var(--ink); color: #fff; background: var(--ink); }
+.admin-bookings-heading { margin-top: 8px; }
+.admin-booking-card { grid-template-columns: 58px minmax(0, 1fr) auto auto; }
+.admin-confirm { min-height: 34px; padding: 0 14px; font-size: 10px; }
 
 .admin-layout { display: grid; grid-template-columns: minmax(280px, .75fr) 1.25fr; align-items: start; gap: 30px; }
 .admin-form { display: grid; gap: 15px; padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
@@ -258,6 +266,9 @@
   .booking-info p { line-height: 1.5; }
   .booking-summary { grid-column: 2; justify-items: start; }
   .booking-cancel { grid-column: 3; grid-row: 2; }
+  .admin-booking-card { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .admin-booking-card .booking-summary { grid-column: 2; }
+  .admin-confirm { grid-column: 3; grid-row: 2; }
   .admin-event-list .event-card { grid-template-columns: 1fr; }
   .admin-event-list .event-art { min-height: 130px; }
   .auth-page { padding: 18px 14px; }

@@ -42,3 +42,18 @@ class BookingResponse(BaseModel):
 
 class BookingListResponse(BaseModel):
     items: list[BookingResponse]
+
+
+class BookingCustomerResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    email: str
+
+
+class AdminBookingResponse(BookingResponse):
+    customer: BookingCustomerResponse = Field(validation_alias="user")
+
+
+class AdminBookingListResponse(BaseModel):
+    items: list[AdminBookingResponse]
